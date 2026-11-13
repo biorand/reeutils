@@ -18,34 +18,41 @@ namespace IntelOrca.Biohazard.REE.Package
             if (!File.Exists(basePakPath))
                 throw new Exception($"Failed to find {BasePakFileName}.");
 
-            var patchedMainPak = new PatchedPakFile(basePakPath);
-            var subPaks = new List<IPakFile>();
-
-            foreach (var f in Directory.GetFiles(gamePath))
+            var paks = new List<IPakFile>();
+            try
             {
-                var fileName = Path.GetFileName(f);
-                if (fileName.StartsWith("re_chunk_000.pak.sub_", StringComparison.OrdinalIgnoreCase) &&
-                    fileName.EndsWith(".pak", StringComparison.OrdinalIgnoreCase) &&
-                    !Regex.IsMatch(fileName, @"\.patch_[0-9]{3}\.pak$", RegexOptions.IgnoreCase))
-                {
-                    subPaks.Add(new PatchedPakFile(f));
-                }
-            }
+                paks.Add(new PatchedPakFile(basePakPath));
 
-            var dlcPaks = new List<IPakFile>();
-
-            foreach (var directory in Directory.GetDirectories(gamePath))
-            {
-                foreach (var f in Directory.GetFiles(directory))
+                foreach (var f in Directory.GetFiles(gamePath))
                 {
                     var fileName = Path.GetFileName(f);
-                    if (fileName.StartsWith("re_dlc_", StringComparison.OrdinalIgnoreCase) && fileName.EndsWith(".pak", StringComparison.OrdinalIgnoreCase))
+                    if (fileName.StartsWith("re_chunk_000.pak.sub_", StringComparison.OrdinalIgnoreCase) &&
+                        fileName.EndsWith(".pak", StringComparison.OrdinalIgnoreCase) &&
+                        !Regex.IsMatch(fileName, @"\.patch_[0-9]{3}\.pak$", RegexOptions.IgnoreCase))
                     {
-                        dlcPaks.Add(new PakFile(f));
+                        paks.Add(new PatchedPakFile(f));
                     }
                 }
+
+                foreach (var directory in Directory.GetDirectories(gamePath))
+                {
+                    foreach (var f in Directory.GetFiles(directory))
+                    {
+                        var fileName = Path.GetFileName(f);
+                        if (fileName.StartsWith("re_dlc_", StringComparison.OrdinalIgnoreCase) && fileName.EndsWith(".pak", StringComparison.OrdinalIgnoreCase))
+                        {
+                            paks.Add(new PakFile(f));
+                        }
+                    }
+                }
+                _collection = new PakFileCollection(paks.ToImmutableArray());
             }
-            _collection = new PakFileCollection([patchedMainPak, .. subPaks, .. dlcPaks]);
+            catch
+            {
+                foreach (var pak in paks)
+                    pak.Dispose();
+                throw;
+            }
         }
 
         public void Dispose() => _collection.Dispose();

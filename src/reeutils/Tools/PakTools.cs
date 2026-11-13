@@ -98,8 +98,8 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
 
         [McpServerTool(Name = "list_files", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false), Description("Lists files and directories in the open pak (like ls). Use to browse the pak directory structure. For targeted file discovery when you know the filename, prefer find with a specific pattern instead.")]
         public static string ListFiles(
-            [Description("Optional pak directory or file path. Leave empty to list the pak root.")] string? path,
-            McpSession session)
+            McpSession session,
+            [Description("Optional pak directory or file path. Leave empty to list the pak root.")] string? path = null)
         {
             var pak = session.Pak ?? throw new McpException("No pak is open. Call open_pak first.");
             var pakList = session.PakList;

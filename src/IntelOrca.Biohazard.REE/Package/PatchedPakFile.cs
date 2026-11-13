@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace IntelOrca.Biohazard.REE.Package
@@ -34,9 +33,19 @@ namespace IntelOrca.Biohazard.REE.Package
             }
 
             fileOrder.Sort(StringComparer.OrdinalIgnoreCase);
-            _collection = new PakFileCollection(fileOrder
-                .Select(x => (IPakFile)new PakFile(x))
-                .ToImmutableArray());
+            var paks = new List<IPakFile>();
+            try
+            {
+                foreach (var path in fileOrder)
+                    paks.Add(new PakFile(path));
+                _collection = new PakFileCollection(paks.ToImmutableArray());
+            }
+            catch
+            {
+                foreach (var pak in paks)
+                    pak.Dispose();
+                throw;
+            }
         }
 
         public void Dispose() => _collection.Dispose();

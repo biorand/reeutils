@@ -40,33 +40,41 @@ namespace IntelOrca.Biohazard.REE.Package
         public PakFile(Stream stream)
         {
             _stream = stream;
-            _br = new BinaryReader(stream);
-            if (stream.Length == 0)
-                return;
-
-            _header = ReadHeader(_br);
-
-            if (_header.wMagic != g_magic)
-                throw new InvalidDataException("Invalid PAK file");
-
-            if (!SupportsVersion(_header.MajorVersion, _header.MinorVersion))
-                throw new InvalidDataException($"Unsupported PAK version: {_header.MajorVersion}.{_header.MinorVersion}");
-
-            if ((_header.Feature & ~g_supportedFeatures) != 0)
-                throw new InvalidDataException("Unsupported PAK feature");
-
-            _entries = ReadEntries(in _header, _br);
-            if ((_header.Feature & g_featureChunked) != 0)
+            try
             {
-                ReadChunks(_br);
-            }
+                _br = new BinaryReader(stream);
+                if (stream.Length == 0)
+                    return;
 
-            var dict = new Dictionary<ulong, int>();
-            for (var i = 0; i < _entries.Length; i++)
-            {
-                dict[_entries[i].HashName] = i;
+                _header = ReadHeader(_br);
+
+                if (_header.wMagic != g_magic)
+                    throw new InvalidDataException("Invalid PAK file");
+
+                if (!SupportsVersion(_header.MajorVersion, _header.MinorVersion))
+                    throw new InvalidDataException($"Unsupported PAK version: {_header.MajorVersion}.{_header.MinorVersion}");
+
+                if ((_header.Feature & ~g_supportedFeatures) != 0)
+                    throw new InvalidDataException("Unsupported PAK feature");
+
+                _entries = ReadEntries(in _header, _br);
+                if ((_header.Feature & g_featureChunked) != 0)
+                {
+                    ReadChunks(_br);
+                }
+
+                var dict = new Dictionary<ulong, int>();
+                for (var i = 0; i < _entries.Length; i++)
+                {
+                    dict[_entries[i].HashName] = i;
+                }
+                _hashToEntry = dict.ToImmutableDictionary();
             }
-            _hashToEntry = dict.ToImmutableDictionary();
+            catch
+            {
+                stream.Dispose();
+                throw;
+            }
         }
 
         public void Dispose()

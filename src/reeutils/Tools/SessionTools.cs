@@ -21,6 +21,13 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
             return session.GetStatus().ToJson(camelCase: true);
         }
 
+        [McpServerTool(Name = "close_pak", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false), Description("Closes the current pak or game install directory and releases its file handles. Keeps the loaded game, pak list, and RSZ data.")]
+        public static string ClosePak(McpSession session)
+        {
+            session.ClosePak();
+            return session.GetStatus().ToJson(camelCase: true);
+        }
+
         [McpServerTool(Name = "open_rsz", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = true), Description("Loads an RSZ type repository from a .json or .json.gz file.")]
         public static string OpenRsz(
             [Description("Path to an RSZ repository .json or .json.gz file.")] string path,

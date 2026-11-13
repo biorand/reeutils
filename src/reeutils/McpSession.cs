@@ -64,7 +64,7 @@ namespace IntelOrca.Biohazard.REEUtils
                 previousGame != null &&
                 !string.Equals(previousGame, normalizedGame, StringComparison.OrdinalIgnoreCase))
             {
-                ClearPak();
+                ClosePak();
             }
         }
 
@@ -126,7 +126,7 @@ namespace IntelOrca.Biohazard.REEUtils
 
         public void Dispose()
         {
-            ClearPak();
+            ClosePak();
         }
 
         private void ReplacePak(IPakFile pak, string path)
@@ -137,11 +137,12 @@ namespace IntelOrca.Biohazard.REEUtils
             previous?.Dispose();
         }
 
-        private void ClearPak()
+        public void ClosePak()
         {
-            _pak?.Dispose();
+            var previous = _pak;
             _pak = null;
             PakPath = null;
+            previous?.Dispose();
         }
 
         private static IEnumerable<string> GetPakPathCandidates(string path)

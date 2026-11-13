@@ -37,7 +37,7 @@ pakBuilder.Save("re_chunk_000.pak.patch_006.pak");
 
 ## 🤖 MCP server
 
-`reeutils` also runs as a [Model Context Protocol](https://modelcontextprotocol.io) server, so AI coding assistants can browse, search and inspect game files for you. It exposes the CLI functionality as tools: `open_pak`, `set_game`, `find`, `list_files`, `read`, `search`, `get_type`, `generate_class` and `get_engine_details`, backed by embedded pak listings and RSZ type data for `oniws`, `re2`, `re3`, `re4`, `re7`, `re8` and `re9`.
+`reeutils` also runs as a [Model Context Protocol](https://modelcontextprotocol.io) server, so AI coding assistants can browse, search and inspect game files for you. It exposes the CLI functionality as tools: `open_pak`, `close_pak`, `set_game`, `find`, `list_files`, `read`, `search`, `get_type`, `generate_class` and `get_engine_details`, backed by embedded pak listings and RSZ type data for `oniws`, `re2`, `re3`, `re4`, `re7`, `re8` and `re9`.
 
 The server speaks stdio and requires the [.NET 10 SDK](https://dotnet.microsoft.com), which provides `dnx` — the .NET equivalent of `npx`. No install step is needed, the client runs the published tool directly:
 
@@ -75,7 +75,7 @@ When developing `reeutils` itself, point the client at the local build:
 }
 ```
 
-A typical session starts with the assistant calling `open_pak` on a game install directory or `.pak` file, followed by `set_game` (e.g. `re4`), after which it can locate and read files without further setup.
+A typical session starts with the assistant calling `open_pak` on a game install directory or `.pak` file, followed by `set_game` (e.g. `re4`), after which it can locate and read files without further setup. Call `close_pak` to release all pak file handles; the selected game, pak list and RSZ data remain loaded for the next `open_pak`.
 
 ## 📦 Build
 
