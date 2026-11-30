@@ -15,17 +15,21 @@ namespace IntelOrca.Biohazard.REE.Package
             if (!File.Exists(basePakPath))
                 throw new FileNotFoundException($"{basePakPath} does not exist.", basePakPath);
 
+            // A bare file name has an empty directory component, which Directory.GetFiles rejects.
+            basePakPath = Path.GetFullPath(basePakPath);
+
             var fileOrder = new List<string>() { basePakPath };
             var basePakFileName = Path.GetFileName(basePakPath);
             var directory = Path.GetDirectoryName(basePakPath)!;
             var files = Directory.GetFiles(directory);
             foreach (var f in files)
             {
-                var match = Regex.Match(Path.GetFileName(f), @"(^.*)\.patch_([0-9]{3})\.pak$");
+                // Game paks live on case-insensitive file systems (Windows), so match names the same way.
+                var match = Regex.Match(Path.GetFileName(f), @"(^.*)\.patch_([0-9]{3})\.pak$", RegexOptions.IgnoreCase);
                 if (match.Success)
                 {
                     var basePath = match.Groups[1].Value;
-                    if (basePath != basePakFileName)
+                    if (!string.Equals(basePath, basePakFileName, StringComparison.OrdinalIgnoreCase))
                         continue;
 
                     fileOrder.Add(f);

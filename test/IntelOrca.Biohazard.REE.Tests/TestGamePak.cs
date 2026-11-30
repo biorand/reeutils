@@ -2,6 +2,11 @@ using IntelOrca.Biohazard.REE.Package;
 
 namespace IntelOrca.Biohazard.REE.Tests
 {
+    // Bare_File_Name_Opens changes the process-wide current directory.
+    [CollectionDefinition(nameof(TestGamePak), DisableParallelization = true)]
+    public sealed class TestGamePakCollection;
+
+    [Collection(nameof(TestGamePak))]
     public sealed class TestGamePak
     {
         private const string EntryPath = "natives/stm/test.txt";
@@ -41,6 +46,42 @@ namespace IntelOrca.Biohazard.REE.Tests
             SavePak(temp.GetSubPath("mod.pak"), 7);
             using var pak = GamePak.Open(temp.GetSubPath("mod.pak"));
             Assert.Equal([7], pak.GetEntryData(EntryPath));
+        }
+
+        [Fact]
+        public void Bare_File_Name_Opens()
+        {
+            using var temp = CreateInstall();
+            var previous = Environment.CurrentDirectory;
+            try
+            {
+                Environment.CurrentDirectory = temp.Path;
+                using var pak = GamePak.Open("re_chunk_000.pak");
+                Assert.Equal([2], pak.GetEntryData(EntryPath));
+            }
+            finally
+            {
+                Environment.CurrentDirectory = previous;
+            }
+        }
+
+        [Fact]
+        public void Patch_Suffix_Matches_Case_Insensitively()
+        {
+            using var temp = new TempFolder();
+            SavePak(temp.GetSubPath("re_chunk_000.pak"), 0);
+            SavePak(temp.GetSubPath("RE_CHUNK_000.PAK.PATCH_001.PAK"), 1);
+            using var pak = GamePak.Open(temp.GetSubPath("re_chunk_000.pak"));
+            Assert.Equal([1], pak.GetEntryData(EntryPath));
+        }
+
+        [Fact]
+        public void Base_Name_Matches_Case_Insensitively_On_Windows()
+        {
+            Assert.SkipUnless(OperatingSystem.IsWindows(), "Needs a case-insensitive file system.");
+            using var temp = CreateInstall();
+            using var pak = GamePak.Open(temp.GetSubPath("RE_CHUNK_000.PAK"));
+            Assert.Equal([2], pak.GetEntryData(EntryPath));
         }
 
         private static TempFolder CreateInstall()

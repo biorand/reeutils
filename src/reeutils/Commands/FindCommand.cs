@@ -75,6 +75,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
                 AnsiConsole.MarkupLine($"[red]Failed to open pak: {e.Message}[/]");
                 return Task.FromResult(1);
             }
+            using var openedPak = pak;
 
             PakList? pakList = null;
             if (!string.IsNullOrEmpty(settings.PakListPath))
