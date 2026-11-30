@@ -40,7 +40,7 @@ Onimusha ships placement and zone data in three RSZ-backed containers that reeut
 
 ## Typical MCP workflow
 
-1. Call `open_pak` with either a `.pak` path or a game install directory.
+1. Call `open_pak` with either a `.pak` path or a game install directory. A base pak such as `re_chunk_000.pak` is opened with its `.patch_NNN.pak` files layered on top, so reads return the current game version of each file; a directory also includes sub and DLC paks.
 2. Call `set_game` to load embedded RSZ and pak-list data, or use `open_rsz` and `open_pak_list` for custom inputs.
 3. Use `list_files`, `search`, `read`, `generate_class`, and `get_type` against the active session state.
 

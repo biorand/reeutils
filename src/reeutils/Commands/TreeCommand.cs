@@ -12,9 +12,13 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
     {
         public sealed class Settings : CommandSettings
         {
-            [Description("Pak file path")]
+            [Description("Pak file or game install directory. A base pak (e.g. re_chunk_000.pak) is read with its .patch_NNN.pak files layered on top.")]
             [CommandOption("--pak")]
             public string? PakPath { get; init; }
+
+            [Description("Game install directory (reads all chunk, patch and DLC paks, as the game does)")]
+            [CommandOption("-i|--install")]
+            public string? InstallPath { get; init; }
 
             [CommandOption("-g|--game")]
             public string? Game { get; init; }
@@ -43,9 +47,17 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             {
                 return ValidationResult.Error("File path not specified. Provide it as the first argument.");
             }
-            if (!string.IsNullOrEmpty(settings.PakPath) && !File.Exists(settings.PakPath))
+            if (!string.IsNullOrEmpty(settings.PakPath) && !string.IsNullOrEmpty(settings.InstallPath))
+            {
+                return ValidationResult.Error("Specify only one of --pak or --install.");
+            }
+            if (!string.IsNullOrEmpty(settings.PakPath) && !GamePak.Exists(settings.PakPath))
             {
                 return ValidationResult.Error($"{settings.PakPath} not found");
+            }
+            if (!string.IsNullOrEmpty(settings.InstallPath) && !Directory.Exists(settings.InstallPath))
+            {
+                return ValidationResult.Error($"{settings.InstallPath} not found");
             }
             return base.Validate(context, settings);
         }
@@ -55,9 +67,10 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             var path = GetFilePath(settings);
 
             byte[]? fileData;
-            if (!string.IsNullOrEmpty(settings.PakPath))
+            var pakPath = !string.IsNullOrEmpty(settings.PakPath) ? settings.PakPath : settings.InstallPath;
+            if (!string.IsNullOrEmpty(pakPath))
             {
-                var pak = new PakFile(settings.PakPath);
+                using var pak = GamePak.Open(pakPath);
                 fileData = pak.GetEntryData(path!);
                 if (fileData == null)
                 {

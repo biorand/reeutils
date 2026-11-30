@@ -36,7 +36,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             {
                 return ValidationResult.Error("Either --pak <file> or -g <game> (with --install) must be specified.");
             }
-            if (!string.IsNullOrEmpty(settings.PakPath) && !File.Exists(settings.PakPath))
+            if (!string.IsNullOrEmpty(settings.PakPath) && !GamePak.Exists(settings.PakPath))
             {
                 return ValidationResult.Error($"{settings.PakPath} not found");
             }
@@ -58,7 +58,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             {
                 if (!string.IsNullOrEmpty(settings.PakPath))
                 {
-                    pak = new PakFile(settings.PakPath);
+                    pak = GamePak.Open(settings.PakPath);
                 }
                 else
                 {
@@ -75,6 +75,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
                 AnsiConsole.MarkupLine($"[red]Failed to open pak: {e.Message}[/]");
                 return Task.FromResult(1);
             }
+            using var openedPak = pak;
 
             PakList? pakList = null;
             if (!string.IsNullOrEmpty(settings.PakListPath))
