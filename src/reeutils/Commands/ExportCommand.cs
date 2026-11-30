@@ -79,7 +79,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
                 {
                     if (p.EndsWith(".pak", StringComparison.OrdinalIgnoreCase))
                     {
-                        using var pak = PakSource.Open(p);
+                        using var pak = GamePak.Open(p);
                         var data = pak.GetEntryData(settings.InputPath);
                         if (data != null)
                         {

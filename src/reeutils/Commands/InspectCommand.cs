@@ -32,7 +32,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
 
         public override ValidationResult Validate(CommandContext context, Settings settings)
         {
-            if (settings.PakPath != null && !PakSource.Exists(settings.PakPath))
+            if (settings.PakPath != null && !GamePak.Exists(settings.PakPath))
                 return ValidationResult.Error($"{settings.PakPath} not found");
 
             if (settings.PakPath == null && !File.Exists(settings.InputPath))
@@ -60,7 +60,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
 
         private static byte[] ReadFromPak(string pakPath, string entryPath)
         {
-            using var pak = PakSource.Open(pakPath);
+            using var pak = GamePak.Open(pakPath);
             return pak.GetEntryData(entryPath) ?? throw new FileNotFoundException($"{entryPath} not found in pak {pakPath}");
         }
 

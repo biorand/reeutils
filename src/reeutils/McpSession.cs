@@ -25,7 +25,7 @@ namespace IntelOrca.Biohazard.REEUtils
             if (!File.Exists(path) && !Directory.Exists(path))
                 throw new McpException($"Pak path '{path}' was not found.");
 
-            var pak = PakSource.Open(path);
+            var pak = GamePak.Open(path);
 
             ReplacePak(pak, path);
         }

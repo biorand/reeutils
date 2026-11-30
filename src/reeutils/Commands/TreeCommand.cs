@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.IO;
 using System.Threading.Tasks;
+using IntelOrca.Biohazard.REE.Package;
 using Spectre.Console;
 using Spectre.Console.Cli;
 
@@ -50,7 +51,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             {
                 return ValidationResult.Error("Specify only one of --pak or --install.");
             }
-            if (!string.IsNullOrEmpty(settings.PakPath) && !PakSource.Exists(settings.PakPath))
+            if (!string.IsNullOrEmpty(settings.PakPath) && !GamePak.Exists(settings.PakPath))
             {
                 return ValidationResult.Error($"{settings.PakPath} not found");
             }
@@ -69,7 +70,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             var pakPath = !string.IsNullOrEmpty(settings.PakPath) ? settings.PakPath : settings.InstallPath;
             if (!string.IsNullOrEmpty(pakPath))
             {
-                using var pak = PakSource.Open(pakPath);
+                using var pak = GamePak.Open(pakPath);
                 fileData = pak.GetEntryData(path!);
                 if (fileData == null)
                 {
