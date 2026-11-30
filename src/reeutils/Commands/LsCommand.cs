@@ -49,7 +49,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             {
                 if (!string.IsNullOrEmpty(settings.PakPath))
                 {
-                    pak = new PakFile(settings.PakPath);
+                    pak = PakSource.Open(settings.PakPath);
                 }
                 else
                 {

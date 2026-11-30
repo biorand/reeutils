@@ -14,7 +14,7 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
 
         [McpServerTool(Name = "open_pak", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = true), Description("REQUIRED FIRST STEP. Opens a .pak file or game install directory so other tools can access its contents. Call this first, then set_game.")]
         public static string OpenPak(
-            [Description("Path to a .pak file or a game install directory.")] string path,
+            [Description("Path to a .pak file or a game install directory. A base pak (e.g. re_chunk_000.pak) is opened with its .patch_NNN.pak files layered on top.")] string path,
             McpSession session)
         {
             session.OpenPak(path);

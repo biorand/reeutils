@@ -21,7 +21,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             [CommandArgument(0, "<input>")]
             public required string InputPath { get; init; }
 
-            [Description("Pak file path")]
+            [Description("Pak file or game install directory. A base pak is read with its .patch_NNN.pak files layered on top.")]
             [CommandOption("--pak")]
             public string? PakPath { get; init; }
 
@@ -32,7 +32,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
 
         public override ValidationResult Validate(CommandContext context, Settings settings)
         {
-            if (settings.PakPath != null && !File.Exists(settings.PakPath))
+            if (settings.PakPath != null && !PakSource.Exists(settings.PakPath))
                 return ValidationResult.Error($"{settings.PakPath} not found");
 
             if (settings.PakPath == null && !File.Exists(settings.InputPath))
@@ -60,7 +60,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
 
         private static byte[] ReadFromPak(string pakPath, string entryPath)
         {
-            using var pak = new PakFile(pakPath);
+            using var pak = PakSource.Open(pakPath);
             return pak.GetEntryData(entryPath) ?? throw new FileNotFoundException($"{entryPath} not found in pak {pakPath}");
         }
 

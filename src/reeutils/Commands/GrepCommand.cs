@@ -67,15 +67,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
 
         public override async Task<int> ExecuteAsync(CommandContext context, Settings settings)
         {
-            IPakFile pakFile;
-            if (File.Exists(settings.Pak))
-            {
-                pakFile = new PakFile(settings.Pak);
-            }
-            else
-            {
-                pakFile = new RePakCollection(settings.Pak);
-            }
+            IPakFile pakFile = PakSource.Open(settings.Pak);
 
             var pakList = settings.PakListPath == null
                 ? EmbeddedData.GetPakList(settings.Game!) ?? throw new Exception($"{settings.Game} not recognized.")
