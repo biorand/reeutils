@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using IntelOrca.Biohazard.REE.Extensions;
 
@@ -270,7 +271,8 @@ namespace IntelOrca.Biohazard.REE.Rsz
             for (var i = 0; i < instanceRszTypes.Length; i++)
             {
                 var rszTypeId = instanceInfoList[i].TypeId;
-                instanceRszTypes[i] = repository.FromId(rszTypeId) ?? throw new Exception($"Type ID {rszTypeId} not found");
+                instanceRszTypes[i] = repository.FromId(rszTypeId)
+                    ?? throw new Exception($"Type ID {rszTypeId} (0x{rszTypeId:x8}, CRC 0x{instanceInfoList[i].Crc:x8}) of instance {i} not found in the RSZ type database");
             }
 
 
@@ -326,7 +328,19 @@ namespace IntelOrca.Biohazard.REE.Rsz
                 }
                 catch (Exception e)
                 {
-                    throw new Exception($"Failed to read instance {i} of type '{rszType.Name}' (id {rszType.Id}) at data offset {rszDataReader.BytesRead}", e);
+                    // Instances are packed back to back, so a misread earlier instance only
+                    // fails once a later one reads garbage. Name any instance read so far whose
+                    // layout CRC differs from the type database: it is the likely culprit.
+                    var message = $"Failed to read instance {i} of type '{rszType.Name}' (id {rszType.Id}) at data offset {rszDataReader.BytesRead}";
+                    var mismatches = FindTypeCrcMismatches(repository, i + 1);
+                    if (mismatches.Length != 0)
+                    {
+                        const int maxListed = 5;
+                        var listed = string.Join("; ", mismatches.Take(maxListed));
+                        var more = mismatches.Length > maxListed ? $"; and {mismatches.Length - maxListed} more" : "";
+                        message += $". Type layout mismatch: {listed}{more}. The file was probably built for a different game version than the type database (for example a base pak copy that a patch pak supersedes)";
+                    }
+                    throw new Exception(message, e);
                 }
             }
 
@@ -406,6 +420,33 @@ namespace IntelOrca.Biohazard.REE.Rsz
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Finds instances whose type CRC in the file differs from the type repository's CRC for the
+        /// same type id, i.e. instances written with a different field layout than the repository
+        /// describes. Instances whose type id is not in the repository are not reported.
+        /// </summary>
+        public ImmutableArray<RszTypeCrcMismatch> FindTypeCrcMismatches(RszTypeRepository repository)
+            => FindTypeCrcMismatches(repository, InstanceCount);
+
+        private ImmutableArray<RszTypeCrcMismatch> FindTypeCrcMismatches(RszTypeRepository repository, int count)
+        {
+            var instanceInfoList = InstanceInfoList;
+            var result = ImmutableArray.CreateBuilder<RszTypeCrcMismatch>();
+            for (var i = 1; i < Math.Min(count, instanceInfoList.Length); i++)
+            {
+                var info = instanceInfoList[i];
+                if (info.TypeId == 0)
+                    continue;
+
+                var type = repository.FromId(info.TypeId);
+                if (type != null && type.Crc != info.Crc)
+                {
+                    result.Add(new RszTypeCrcMismatch(new RszInstanceId(i), type, info.Crc));
+                }
+            }
+            return result.ToImmutable();
         }
 
         public Builder ToBuilder(RszTypeRepository repository)
