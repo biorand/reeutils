@@ -10,7 +10,16 @@ namespace IntelOrca.Biohazard.REE.Package
     {
         private readonly PakFileCollection _collection;
 
-        public PatchedPakFile(string basePakPath)
+        public PatchedPakFile(string basePakPath) : this(basePakPath, int.MaxValue)
+        {
+        }
+
+        /// <summary>
+        /// Opens <paramref name="basePakPath"/> with only its patches numbered up to
+        /// <paramref name="maxPatch"/> layered on top, e.g. to read the game as shipped when mods are
+        /// installed as higher-numbered patch paks.
+        /// </summary>
+        public PatchedPakFile(string basePakPath, int maxPatch)
         {
             if (!File.Exists(basePakPath))
                 throw new FileNotFoundException($"{basePakPath} does not exist.", basePakPath);
@@ -30,6 +39,8 @@ namespace IntelOrca.Biohazard.REE.Package
                 {
                     var basePath = match.Groups[1].Value;
                     if (!string.Equals(basePath, basePakFileName, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (int.Parse(match.Groups[2].Value) > maxPatch)
                         continue;
 
                     fileOrder.Add(f);

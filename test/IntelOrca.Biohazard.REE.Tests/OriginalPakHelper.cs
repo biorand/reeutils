@@ -78,7 +78,7 @@ namespace IntelOrca.Biohazard.REE.Tests
                     {
                         Assert.Skip($"Skipping because required game pak '{basePakPath}' was not found.");
                     }
-                    result = new RePakCollection(dir);
+                    result = new RePakCollection(dir, VanillaPaks.GetMaxPatch(game));
                     _pakFiles[game] = result;
                 }
                 return result;

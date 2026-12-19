@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
 namespace IntelOrca.Biohazard.REEUtils.Tools
@@ -15,9 +16,15 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
         [McpServerTool(Name = "open_pak", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = true), Description("REQUIRED FIRST STEP. Opens a .pak file or game install directory so other tools can access its contents. Call this first, then set_game.")]
         public static string OpenPak(
             [Description("Path to a .pak file or a game install directory. A base pak (e.g. re_chunk_000.pak) is opened with its .patch_NNN.pak files layered on top.")] string path,
-            McpSession session)
+            McpSession session,
+            [Description("Optional. Only layer patch paks numbered up to this, e.g. to skip mods installed as higher-numbered .patch_NNN.pak files.")] int? maxPatch = null)
         {
-            session.OpenPak(path);
+            if (maxPatch < 0)
+                throw new McpException("maxPatch must not be negative.");
+            if (maxPatch is int max)
+                session.OpenPak(path, max);
+            else
+                session.OpenPak(path);
             return session.GetStatus().ToJson(camelCase: true);
         }
 

@@ -24,6 +24,11 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
 
             [CommandOption("-l|--pak-list")]
             public string? PakListPath { get; init; }
+
+            [Description("For a game install directory, only layer patch paks numbered up to N, e.g. to skip mods installed as higher-numbered .patch_NNN.pak files")]
+            [CommandOption("--max-patch <N>")]
+            [NonNegative("--max-patch")]
+            public int MaxPatch { get; init; } = int.MaxValue;
         }
 
         public override ValidationResult Validate(CommandContext context, Settings settings)
@@ -55,7 +60,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             }
             else
             {
-                pakFile = new RePakCollection(settings.InputPath);
+                pakFile = new RePakCollection(settings.InputPath, settings.MaxPatch);
             }
 
             var outputPath = settings.OutputPath;

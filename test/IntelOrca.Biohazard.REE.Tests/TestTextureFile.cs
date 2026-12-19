@@ -150,7 +150,7 @@ namespace IntelOrca.Biohazard.REE.Tests
         }
 
         [Theory]
-        [InlineData("natives/x64/objectroot/setmodel/textures/sm70_201_inkribbon01a_a_albm.tex.10", 1024, 1024, 873095586)]
+        [InlineData("natives/x64/objectroot/setmodel/textures/sm70_201_inkribbon01a_a_albm.tex.10", 512, 512, 34138547)]
         [InlineData("natives/x64/objectroot/setmodel/textures/sm70_201_inkribbon01a_a_nrmr.tex.10", 512, 512, -250761442)]
         [InlineData("natives/x64/streaming/objectroot/setmodel/textures/sm70_201_inkribbon01a_a_albm.tex.10", 2048, 2048, -2134722669)]
         [InlineData("natives/x64/streaming/objectroot/setmodel/textures/sm70_201_inkribbon01a_a_nrmr.tex.10", 2048, 2048, -214742397)]

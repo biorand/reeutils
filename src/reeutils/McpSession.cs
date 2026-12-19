@@ -20,14 +20,20 @@ namespace IntelOrca.Biohazard.REEUtils
         public string? RszSource { get; private set; }
         public string? Game { get; private set; }
 
-        public void OpenPak(string path)
+        /// <summary>The highest patch pak number layered on the open pak, or int.MaxValue for no limit.</summary>
+        public int MaxPatch { get; private set; } = int.MaxValue;
+
+        public void OpenPak(string path) => OpenPak(path, int.MaxValue);
+
+        public void OpenPak(string path, int maxPatch)
         {
             if (!File.Exists(path) && !Directory.Exists(path))
                 throw new McpException($"Pak path '{path}' was not found.");
 
-            var pak = GamePak.Open(path);
+            var pak = GamePak.Open(path, maxPatch);
 
             ReplacePak(pak, path);
+            MaxPatch = maxPatch;
         }
 
         public void OpenRsz(string path)
@@ -114,6 +120,7 @@ namespace IntelOrca.Biohazard.REEUtils
             {
                 game = Game,
                 pakPath = PakPath,
+                maxPatch = MaxPatch == int.MaxValue ? (int?)null : MaxPatch,
                 pakListSource = PakListSource,
                 rszSource = RszSource,
                 pakLoaded = _pak != null,
@@ -140,6 +147,7 @@ namespace IntelOrca.Biohazard.REEUtils
             var previous = _pak;
             _pak = null;
             PakPath = null;
+            MaxPatch = int.MaxValue;
             previous?.Dispose();
         }
 
