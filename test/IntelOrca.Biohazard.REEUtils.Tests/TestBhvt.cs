@@ -77,7 +77,7 @@ namespace IntelOrca.Biohazard.REEUtils.Tests
         {
             var builder = new BhvtFile.Builder(repo, 40, 16);
 
-            var action = repo.Create("app.ActivateCommonObject").SetField("v1_ID", 12345u);
+            var action = repo.Create("app.ActivateCommonObject").SetField("ID", 12345u);
             child = new BhvtNode(
                 new BhvtNodeId(1, 0), "Child",
                 BhvtNodeAttributes.IsEnabled | BhvtNodeAttributes.IsRestartable | BhvtNodeAttributes.IsFsmNode,

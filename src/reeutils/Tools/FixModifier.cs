@@ -50,10 +50,10 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
 
             var releaseMenu = repo.Create("app.ReleaseMenuAction")
                 .SetField("v0_Enabled", true)
-                .SetField("v1_ID", NextUnusedId(usedIds));
+                .SetField("ID", NextUnusedId(usedIds));
             var changeInventory = repo.Create("app.ChangeInventoryAction")
                 .SetField("v0_Enabled", true)
-                .SetField("v1_ID", NextUnusedId(usedIds));
+                .SetField("ID", NextUnusedId(usedIds));
 
             var patchedNode = target.Node.WithActions(target.Node.Actions
                 .Add(new BhvtAction(releaseMenu, 0))
@@ -74,7 +74,7 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
             });
         }
 
-        /// <summary>Collects every v1_ID already used by an action anywhere in the tree, so new actions get IDs that can't collide within the action table.</summary>
+        /// <summary>Collects every action ID already used by an action anywhere in the tree, so new actions get IDs that can't collide within the action table.</summary>
         private static HashSet<uint> CollectActionIds(BhvtNode root)
         {
             var ids = new HashSet<uint>();
@@ -83,8 +83,8 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
             {
                 foreach (var action in node.Actions)
                 {
-                    if (action.Instance.Type.FindFieldIndex("v1_ID") != -1)
-                        ids.Add(RszSerializer.Deserialize<uint>(action.Instance["v1_ID"]));
+                    if (action.Instance.Type.FindFieldIndex("ID") != -1)
+                        ids.Add(RszSerializer.Deserialize<uint>(action.Instance["ID"]));
                 }
                 foreach (var child in node.Children)
                     Walk(child.Node);
