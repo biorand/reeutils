@@ -22,6 +22,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
 
             [Description("Only layer patch paks numbered up to N, e.g. to skip mods installed as higher-numbered .patch_NNN.pak files")]
             [CommandOption("--max-patch <N>")]
+            [NonNegative("--max-patch")]
             public int MaxPatch { get; init; } = int.MaxValue;
 
             [Description("Regex pattern to search for")]

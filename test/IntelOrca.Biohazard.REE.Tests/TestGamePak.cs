@@ -11,6 +11,7 @@ namespace IntelOrca.Biohazard.REE.Tests
     {
         private const string EntryPath = "natives/stm/test.txt";
         private const string BaseOnlyPath = "natives/stm/base_only.txt";
+        private const string SubPath = "natives/stm/sub.txt";
 
         [Fact]
         public void BasePak_Layers_Patch_Paks()
@@ -96,6 +97,28 @@ namespace IntelOrca.Biohazard.REE.Tests
             {
                 Assert.Equal([0], pak.GetEntryData(EntryPath));
                 Assert.NotNull(pak.GetEntryData(BaseOnlyPath));
+            }
+        }
+
+        [Fact]
+        public void MaxPatch_Applies_To_Sub_Paks()
+        {
+            using var temp = new TempFolder();
+            SavePak(temp.GetSubPath("re_chunk_000.pak"), 0);
+            SaveSubPak(temp.GetSubPath("re_chunk_000.pak.sub_000.pak"), 10);
+            SaveSubPak(temp.GetSubPath("re_chunk_000.pak.sub_000.pak.patch_001.pak"), 11);
+            SaveSubPak(temp.GetSubPath("re_chunk_000.pak.sub_000.pak.patch_002.pak"), 12);
+
+            using (var install = new RePakCollection(temp.Path, maxPatch: 1))
+                Assert.Equal([11], install.GetEntryData(SubPath));
+            using (var install = new RePakCollection(temp.Path))
+                Assert.Equal([12], install.GetEntryData(SubPath));
+
+            static void SaveSubPak(string path, byte value)
+            {
+                var builder = new PakFileBuilder();
+                builder.AddEntry(SubPath, new byte[] { value });
+                builder.Save(path);
             }
         }
 

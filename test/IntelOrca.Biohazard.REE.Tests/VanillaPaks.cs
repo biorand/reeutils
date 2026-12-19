@@ -16,7 +16,7 @@ namespace IntelOrca.Biohazard.REE.Tests
         public static int GetMaxPatch(string game) => game switch
         {
             GameNames.RE2 => 7,
-            GameNames.RE3 => 3,
+            GameNames.RE3 => 2,
             GameNames.RE4 => 5,
             GameNames.RE7 => 8,
             GameNames.RE8 => 12,

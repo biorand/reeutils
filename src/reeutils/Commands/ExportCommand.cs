@@ -24,6 +24,11 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
 
             [CommandOption("-I")]
             public string[] BaselinePaths { get; init; } = [];
+
+            [Description("Only layer patch paks numbered up to N on a baseline base pak, e.g. to skip mods installed as higher-numbered .patch_NNN.pak files")]
+            [CommandOption("--max-patch <N>")]
+            [NonNegative("--max-patch")]
+            public int MaxPatch { get; init; } = int.MaxValue;
         }
 
         public override Spectre.Console.ValidationResult Validate(CommandContext context, Settings settings)
@@ -79,7 +84,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
                 {
                     if (p.EndsWith(".pak", StringComparison.OrdinalIgnoreCase))
                     {
-                        using var pak = GamePak.Open(p);
+                        using var pak = GamePak.Open(p, settings.MaxPatch);
                         var data = pak.GetEntryData(settings.InputPath);
                         if (data != null)
                         {

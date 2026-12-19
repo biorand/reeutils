@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
 namespace IntelOrca.Biohazard.REEUtils.Tools
@@ -18,6 +19,8 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
             McpSession session,
             [Description("Optional. Only layer patch paks numbered up to this, e.g. to skip mods installed as higher-numbered .patch_NNN.pak files.")] int? maxPatch = null)
         {
+            if (maxPatch < 0)
+                throw new McpException("maxPatch must not be negative.");
             if (maxPatch is int max)
                 session.OpenPak(path, max);
             else
