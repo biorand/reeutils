@@ -26,6 +26,10 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
 
             [CommandOption("-i")]
             public required string InstallDirectory { get; init; }
+
+            [Description("Only layer patch paks numbered up to N, e.g. to skip mods installed as higher-numbered .patch_NNN.pak files")]
+            [CommandOption("--max-patch <N>")]
+            public int MaxPatch { get; init; } = int.MaxValue;
         }
 
         public override ValidationResult Validate(CommandContext context, Settings settings)
@@ -49,7 +53,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             var repo = GetRszTypeRepository(settings.Game) ?? throw new Exception($"{settings.Game} not recognized.");
             var pakList = EmbeddedData.GetPakList(settings.Game) ?? throw new Exception($"{settings.Game} not recognized.");
 
-            var pakFile = new RePakCollection(settings.InstallDirectory);
+            var pakFile = new RePakCollection(settings.InstallDirectory, settings.MaxPatch);
             var dict = new ConcurrentDictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             var sync = new object();
             Parallel.ForEach(pakList.Entries, path =>

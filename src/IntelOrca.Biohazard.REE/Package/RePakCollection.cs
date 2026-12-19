@@ -12,7 +12,16 @@ namespace IntelOrca.Biohazard.REE.Package
 
         private readonly PakFileCollection _collection;
 
-        public RePakCollection(string gamePath)
+        public RePakCollection(string gamePath) : this(gamePath, int.MaxValue)
+        {
+        }
+
+        /// <summary>
+        /// Opens the game install at <paramref name="gamePath"/>, layering only patch paks numbered
+        /// up to <paramref name="maxPatch"/> on the base and sub paks, e.g. to read the game as
+        /// shipped when mods are installed as higher-numbered patch paks.
+        /// </summary>
+        public RePakCollection(string gamePath, int maxPatch)
         {
             var basePakPath = Path.Combine(gamePath, BasePakFileName);
             if (!File.Exists(basePakPath))
@@ -21,7 +30,7 @@ namespace IntelOrca.Biohazard.REE.Package
             var paks = new List<IPakFile>();
             try
             {
-                paks.Add(new PatchedPakFile(basePakPath));
+                paks.Add(new PatchedPakFile(basePakPath, maxPatch));
 
                 foreach (var f in Directory.GetFiles(gamePath))
                 {
@@ -30,7 +39,7 @@ namespace IntelOrca.Biohazard.REE.Package
                         fileName.EndsWith(".pak", StringComparison.OrdinalIgnoreCase) &&
                         !Regex.IsMatch(fileName, @"\.patch_[0-9]{3}\.pak$", RegexOptions.IgnoreCase))
                     {
-                        paks.Add(new PatchedPakFile(f));
+                        paks.Add(new PatchedPakFile(f, maxPatch));
                     }
                 }
 

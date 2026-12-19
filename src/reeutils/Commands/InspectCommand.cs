@@ -25,6 +25,10 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             [CommandOption("--pak")]
             public string? PakPath { get; init; }
 
+            [Description("Only layer patch paks numbered up to N, e.g. to skip mods installed as higher-numbered .patch_NNN.pak files")]
+            [CommandOption("--max-patch <N>")]
+            public int MaxPatch { get; init; } = int.MaxValue;
+
             [Description("Game used for optional RSZ enrichment")]
             [CommandOption("-g|--game")]
             public string? Game { get; init; }
@@ -45,7 +49,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
         {
             var data = settings.PakPath == null
                 ? await File.ReadAllBytesAsync(settings.InputPath)
-                : ReadFromPak(settings.PakPath, settings.InputPath);
+                : ReadFromPak(settings.PakPath, settings.MaxPatch, settings.InputPath);
 
             var repository = GetRszTypeRepository(settings.Game);
             var handler = FileHandlerFactory.Default.Create(settings.InputPath, data, repository);
@@ -58,9 +62,9 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             return ExitCodes.Ok;
         }
 
-        private static byte[] ReadFromPak(string pakPath, string entryPath)
+        private static byte[] ReadFromPak(string pakPath, int maxPatch, string entryPath)
         {
-            using var pak = GamePak.Open(pakPath);
+            using var pak = GamePak.Open(pakPath, maxPatch);
             return pak.GetEntryData(entryPath) ?? throw new FileNotFoundException($"{entryPath} not found in pak {pakPath}");
         }
 

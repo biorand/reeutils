@@ -84,6 +84,21 @@ namespace IntelOrca.Biohazard.REE.Tests
             Assert.Equal([2], pak.GetEntryData(EntryPath));
         }
 
+        [Fact]
+        public void MaxPatch_Skips_Higher_Patch_Paks()
+        {
+            using var temp = CreateInstall();
+            using (var pak = GamePak.Open(temp.GetSubPath("re_chunk_000.pak"), maxPatch: 1))
+                Assert.Equal([1], pak.GetEntryData(EntryPath));
+            using (var pak = GamePak.Open(temp.Path, maxPatch: 1))
+                Assert.Equal([1], pak.GetEntryData(EntryPath));
+            using (var pak = new PatchedPakFile(temp.GetSubPath("re_chunk_000.pak"), maxPatch: 0))
+            {
+                Assert.Equal([0], pak.GetEntryData(EntryPath));
+                Assert.NotNull(pak.GetEntryData(BaseOnlyPath));
+            }
+        }
+
         private static TempFolder CreateInstall()
         {
             var temp = new TempFolder();

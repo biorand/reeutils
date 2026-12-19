@@ -20,12 +20,14 @@ namespace IntelOrca.Biohazard.REEUtils
         public string? RszSource { get; private set; }
         public string? Game { get; private set; }
 
-        public void OpenPak(string path)
+        public void OpenPak(string path) => OpenPak(path, int.MaxValue);
+
+        public void OpenPak(string path, int maxPatch)
         {
             if (!File.Exists(path) && !Directory.Exists(path))
                 throw new McpException($"Pak path '{path}' was not found.");
 
-            var pak = GamePak.Open(path);
+            var pak = GamePak.Open(path, maxPatch);
 
             ReplacePak(pak, path);
         }

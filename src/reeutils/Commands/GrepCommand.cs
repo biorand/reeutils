@@ -20,6 +20,10 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             [CommandOption("-p|--pak")]
             public required string Pak { get; init; }
 
+            [Description("Only layer patch paks numbered up to N, e.g. to skip mods installed as higher-numbered .patch_NNN.pak files")]
+            [CommandOption("--max-patch <N>")]
+            public int MaxPatch { get; init; } = int.MaxValue;
+
             [Description("Regex pattern to search for")]
             [CommandOption("-r|--regex")]
             public required string Pattern { get; init; }
@@ -67,7 +71,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
 
         public override async Task<int> ExecuteAsync(CommandContext context, Settings settings)
         {
-            using var pakFile = GamePak.Open(settings.Pak);
+            using var pakFile = GamePak.Open(settings.Pak, settings.MaxPatch);
 
             var pakList = settings.PakListPath == null
                 ? EmbeddedData.GetPakList(settings.Game!) ?? throw new Exception($"{settings.Game} not recognized.")

@@ -20,6 +20,10 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             [CommandOption("-i|--install")]
             public string? InstallPath { get; init; }
 
+            [Description("Only layer patch paks numbered up to N, e.g. to skip mods installed as higher-numbered .patch_NNN.pak files")]
+            [CommandOption("--max-patch <N>")]
+            public int MaxPatch { get; init; } = int.MaxValue;
+
             [CommandOption("-g|--game")]
             public string? Game { get; init; }
 
@@ -70,7 +74,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             var pakPath = !string.IsNullOrEmpty(settings.PakPath) ? settings.PakPath : settings.InstallPath;
             if (!string.IsNullOrEmpty(pakPath))
             {
-                using var pak = GamePak.Open(pakPath);
+                using var pak = GamePak.Open(pakPath, settings.MaxPatch);
                 fileData = pak.GetEntryData(path!);
                 if (fileData == null)
                 {
