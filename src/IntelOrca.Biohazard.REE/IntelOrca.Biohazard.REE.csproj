@@ -8,8 +8,8 @@
     <Version Condition="'$(REE_DEV)'=='true'">$(Version)-dev$([System.DateTime]::UtcNow.ToString("yyyyMMddTHHmmss"))</Version>
   </PropertyGroup>
   <ItemGroup Condition="'$(TargetFramework)'=='netstandard2.1'">
-    <PackageReference Include="System.Collections.Immutable" Version="10.0.3" />
-    <PackageReference Include="System.Text.Json" Version="10.0.3" />
+    <PackageReference Include="System.Collections.Immutable" Version="10.0.16" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ZstdSharp.Port" Version="0.8.7" />
