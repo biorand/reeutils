@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using IntelOrca.Biohazard.REE.Package;
 using IntelOrca.Biohazard.REE.Rsz;
+using IntelOrca.Biohazard.REE.Tests;
 using IntelOrca.Biohazard.REEUtils;
 using IntelOrca.Biohazard.REEUtils.Commands;
 
@@ -166,7 +167,7 @@ namespace IntelOrca.Biohazard.REEUtils.Tests
             {
                 Assert.Skip("Skipping because a vanilla RE2 install was not found.");
             }
-            return new RePakCollection(basePath);
+            return new RePakCollection(basePath, VanillaPaks.GetMaxPatch(GameNames.RE2));
         }
     }
 }

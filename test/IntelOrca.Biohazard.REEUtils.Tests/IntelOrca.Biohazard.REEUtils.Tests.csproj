@@ -21,6 +21,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Shared with IntelOrca.Biohazard.REE.Tests: which game paks count as vanilla. -->
+    <Compile Include="..\IntelOrca.Biohazard.REE.Tests\GameNames.cs" Link="Shared\GameNames.cs" />
+    <Compile Include="..\IntelOrca.Biohazard.REE.Tests\VanillaPaks.cs" Link="Shared\VanillaPaks.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Include="..\..\src\reeutils\GDeflate\runtimes\**\*">
       <Link>runtimes\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
