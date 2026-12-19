@@ -195,6 +195,14 @@ namespace IntelOrca.Biohazard.REE.Tests
                 """);
         }
 
+        [Fact]
+        public void Generate_EngineType_ReturnsEmpty()
+        {
+            // Engine types are not generated; this used to throw "Sequence contains no elements".
+            Assert.Equal("", GenerateCode(GameNames.RE8, "via.physics.ZoneGroup"));
+            Assert.Equal("", GenerateCode(GameNames.RE8, "via.physics.Colliders"));
+        }
+
         private void AssertCode(string gameName, string typeName, string expected)
         {
             var actual = GenerateCode(gameName, typeName);

@@ -39,7 +39,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             var repo = GetRszTypeRepository(settings.Game!)
                 ?? throw new Exception($"{settings.Game} not recognized.");
 
-            var types = settings.TypeNames.Select(x => GetType(repo, x)).ToArray();
+            var types = settings.TypeNames.Select(x => GetType(repo, x)).Distinct().ToArray();
             if (types.Any(x => x == null))
             {
                 return Task.FromResult(ExitCodes.Help);
@@ -49,8 +49,38 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             {
                 GenerateEnums = settings.GenerateEnums
             };
-            Console.WriteLine(writer.Generate(types!));
+            var code = writer.Generate(types!);
+            if (code.Length != 0)
+            {
+                Console.WriteLine(code);
+            }
+
+            // The writer skips engine types (and enums without --enums), so describe their layout
+            // instead of printing nothing.
+            foreach (var type in types!)
+            {
+                if (writer.Generate([type!]).Length == 0)
+                {
+                    WriteTypeSummary(type!);
+                }
+            }
             return Task.FromResult(ExitCodes.Ok);
+        }
+
+        private static void WriteTypeSummary(RszType type)
+        {
+            var parent = type.Parent == null ? "" : $" : {type.Parent.Name}";
+            var reason = type.IsEnum
+                ? "is an enum; pass --enums to generate it."
+                : "is an engine type; no C# class is generated for it.";
+            Console.WriteLine($"// {type.Name}{parent} {reason}");
+            Console.WriteLine($"// id 0x{type.Id:x8}, crc 0x{type.Crc:x8}, {type.Fields.Length} field(s)");
+            foreach (var f in type.Fields)
+            {
+                var fieldType = f.ObjectType?.Name ?? f.Type.ToString();
+                var array = f.IsArray ? "[]" : "";
+                Console.WriteLine($"//   {fieldType}{array} {f.Name}");
+            }
         }
 
         private static RszType? GetType(RszTypeRepository repo, string name)

@@ -27,6 +27,10 @@ namespace IntelOrca.Biohazard.REE.Rsz
             var impl = new HashSet<RszType>();
             var allTypes = rszTypes.SelectMany(x => FindTypes([], impl, x)).Distinct().ToArray();
 
+            // Engine types (via.*, System.*) are not generated, so there may be nothing to write.
+            if (allTypes.Length == 0)
+                return "";
+
             var repo = allTypes.First().Repository;
             foreach (var g in allTypes.GroupBy(x => x.Namespace))
             {

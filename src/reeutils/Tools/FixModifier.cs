@@ -49,11 +49,11 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
             var usedIds = CollectActionIds(builder.Root);
 
             var releaseMenu = repo.Create("app.ReleaseMenuAction")
-                .SetField("v0_Enabled", true)
-                .SetField("v1_ID", NextUnusedId(usedIds));
+                .SetField("v0_Enabled", true);
+            releaseMenu = releaseMenu.SetField(GetIdField(releaseMenu.Type)!, NextUnusedId(usedIds));
             var changeInventory = repo.Create("app.ChangeInventoryAction")
-                .SetField("v0_Enabled", true)
-                .SetField("v1_ID", NextUnusedId(usedIds));
+                .SetField("v0_Enabled", true);
+            changeInventory = changeInventory.SetField(GetIdField(changeInventory.Type)!, NextUnusedId(usedIds));
 
             var patchedNode = target.Node.WithActions(target.Node.Actions
                 .Add(new BhvtAction(releaseMenu, 0))
@@ -74,7 +74,7 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
             });
         }
 
-        /// <summary>Collects every v1_ID already used by an action anywhere in the tree, so new actions get IDs that can't collide within the action table.</summary>
+        /// <summary>Collects every action ID already used by an action anywhere in the tree, so new actions get IDs that can't collide within the action table.</summary>
         private static HashSet<uint> CollectActionIds(BhvtNode root)
         {
             var ids = new HashSet<uint>();
@@ -83,8 +83,9 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
             {
                 foreach (var action in node.Actions)
                 {
-                    if (action.Instance.Type.FindFieldIndex("v1_ID") != -1)
-                        ids.Add(RszSerializer.Deserialize<uint>(action.Instance["v1_ID"]));
+                    var idField = GetIdField(action.Instance.Type);
+                    if (idField != null)
+                        ids.Add(RszSerializer.Deserialize<uint>(action.Instance[idField]));
                 }
                 foreach (var child in node.Children)
                     Walk(child.Node);
@@ -92,6 +93,16 @@ namespace IntelOrca.Biohazard.REEUtils.Tools
 
             Walk(root);
             return ids;
+        }
+
+        /// <summary>The action ID field: "ID" in current RSZ dumps, "v1_ID" in older ones.</summary>
+        private static string? GetIdField(RszType type)
+        {
+            if (type.FindFieldIndex("ID") != -1)
+                return "ID";
+            if (type.FindFieldIndex("v1_ID") != -1)
+                return "v1_ID";
+            return null;
         }
 
         private static uint NextUnusedId(HashSet<uint> used)

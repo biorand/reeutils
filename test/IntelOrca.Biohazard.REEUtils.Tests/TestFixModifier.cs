@@ -55,7 +55,7 @@ namespace IntelOrca.Biohazard.REEUtils.Tests
             Assert.Contains(firstNode.Actions, a => a.Instance.Type.Name == "app.ChangeInventoryAction");
 
             // The two new actions must not collide with the pre-existing action's id.
-            var ids = firstNode.Actions.Select(a => RszSerializer.Deserialize<uint>(a.Instance["v1_ID"])).ToArray();
+            var ids = firstNode.Actions.Select(a => RszSerializer.Deserialize<uint>(a.Instance["ID"])).ToArray();
             Assert.Equal(ids.Length, ids.Distinct().Count());
         }
 
@@ -65,7 +65,7 @@ namespace IntelOrca.Biohazard.REEUtils.Tests
 
             var gameFlowAction = repo.Create("app.GameFlowNode")
                 .SetField("v0_Enabled", true)
-                .SetField("v1_ID", 111u);
+                .SetField("ID", 111u);
 
             var firstNode = new BhvtNode(
                 new BhvtNodeId(1, 0), "0",
