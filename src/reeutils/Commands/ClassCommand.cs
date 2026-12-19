@@ -39,7 +39,7 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
             var repo = GetRszTypeRepository(settings.Game!)
                 ?? throw new Exception($"{settings.Game} not recognized.");
 
-            var types = settings.TypeNames.Select(x => GetType(repo, x)).ToArray();
+            var types = settings.TypeNames.Select(x => GetType(repo, x)).Distinct().ToArray();
             if (types.Any(x => x == null))
             {
                 return Task.FromResult(ExitCodes.Help);
@@ -55,7 +55,8 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
                 Console.WriteLine(code);
             }
 
-            // The writer skips engine types, so describe their layout instead of printing nothing.
+            // The writer skips engine types (and enums without --enums), so describe their layout
+            // instead of printing nothing.
             foreach (var type in types!)
             {
                 if (writer.Generate([type!]).Length == 0)
@@ -69,7 +70,10 @@ namespace IntelOrca.Biohazard.REEUtils.Commands
         private static void WriteTypeSummary(RszType type)
         {
             var parent = type.Parent == null ? "" : $" : {type.Parent.Name}";
-            Console.WriteLine($"// {type.Name}{parent} is an engine type; no C# class is generated for it.");
+            var reason = type.IsEnum
+                ? "is an enum; pass --enums to generate it."
+                : "is an engine type; no C# class is generated for it.";
+            Console.WriteLine($"// {type.Name}{parent} {reason}");
             Console.WriteLine($"// id 0x{type.Id:x8}, crc 0x{type.Crc:x8}, {type.Fields.Length} field(s)");
             foreach (var f in type.Fields)
             {

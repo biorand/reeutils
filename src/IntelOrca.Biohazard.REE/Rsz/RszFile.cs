@@ -332,7 +332,11 @@ namespace IntelOrca.Biohazard.REE.Rsz
                     // fails once a later one reads garbage. Name any instance read so far whose
                     // layout CRC differs from the type database: it is the likely culprit.
                     var message = $"Failed to read instance {i} of type '{rszType.Name}' (id {rszType.Id}) at data offset {rszDataReader.BytesRead}";
-                    var mismatches = FindTypeCrcMismatches(repository, i + 1);
+                    // User data instances come from the user data table, not instance data, so
+                    // they cannot cause the misread.
+                    var mismatches = FindTypeCrcMismatches(repository, i + 1)
+                        .Where(m => result[m.InstanceId.Index].Value is not (RszUserDataNode or RszEmbeddedUserValueNode))
+                        .ToArray();
                     if (mismatches.Length != 0)
                     {
                         const int maxListed = 5;
